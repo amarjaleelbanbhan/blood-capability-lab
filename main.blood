@@ -1,0 +1,98 @@
+namespace capability_lab
+
+@derive(Copy, Eq)
+pub enum Tool {
+    ReadNote
+    WriteNote
+    ReadAudit
+    Unknown
+}
+
+@derive(Copy, Eq)
+pub enum Role {
+    Viewer
+    Editor
+    Auditor
+    Unknown
+}
+
+pub fn parse_role(name: str) -> Role {
+    match name {
+        "viewer" => .Viewer
+        "editor" => .Editor
+        "auditor" => .Auditor
+        _ => .Unknown
+    }
+}
+
+pub fn parse_tool(name: str) -> Tool {
+    match name {
+        "read-note" => .ReadNote
+        "write-note" => .WriteNote
+        "read-audit" => .ReadAudit
+        _ => .Unknown
+    }
+}
+
+pub fn allowed(role: Role, tool: Tool, approved: bool) -> bool {
+    match role {
+        .Viewer => tool == .ReadNote
+        .Editor => tool == .ReadNote || (tool == .WriteNote && approved)
+        .Auditor => tool == .ReadAudit
+        .Unknown => false
+    }
+}
+
+pub fn verdict(role: str, tool: str, approval: str) -> str {
+    if approval != "yes" && approval != "no" { return "DENY\n" }
+    if allowed(parse_role(role), parse_tool(tool), approval == "yes") {
+        "ALLOW\n"
+    } else {
+        "DENY\n"
+    }
+}
+
+// This function requires filesystem service explicitly. The only test provider is MemFs.
+fn read_example() -> str needs { std.sys.Fs } {
+    std.sys.Fs.read_text("example.txt") ?? "missing"
+}
+
+pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let args = std.os.args()
+    if args.len() == 1 && args[0] == "demo" {
+        provide { std.sys.MemFs } {
+            std.sys.write_text("example.txt", "synthetic note\n")?
+            std.sys.Stdio.write_out(read_example())?
+        }
+    } else if args.len() != 3 {
+        std.sys.Stdio.write_out("Usage: capability_lab ROLE TOOL yes|no\n")?
+    } else {
+        std.sys.Stdio.write_out(verdict(args[0], args[1], args[2]))?
+    }
+}
+
+test "viewer may read notes" { assert allowed(.Viewer, .ReadNote, false) }
+test "viewer cannot write even if approved" { assert !allowed(.Viewer, .WriteNote, true) }
+test "viewer cannot read audit" { assert !allowed(.Viewer, .ReadAudit, true) }
+test "editor read without extra approval" { assert allowed(.Editor, .ReadNote, false) }
+test "editor cannot write without approval" { assert !allowed(.Editor, .WriteNote, false) }
+test "editor approved write" { assert allowed(.Editor, .WriteNote, true) }
+test "editor cannot read audit" { assert !allowed(.Editor, .ReadAudit, true) }
+test "auditor reads audit" { assert allowed(.Auditor, .ReadAudit, false) }
+test "auditor cannot read notes" { assert !allowed(.Auditor, .ReadNote, true) }
+test "auditor cannot write notes" { assert !allowed(.Auditor, .WriteNote, true) }
+test "unknown role fails closed" { assert verdict("root", "read-note", "yes") == "DENY\n" }
+test "unknown tool fails closed" { assert verdict("editor", "shell", "yes") == "DENY\n" }
+test "invalid approval fails closed" { assert verdict("editor", "read-note", "true") == "DENY\n" }
+test "case-sensitive role cannot widen access" { assert verdict("Editor", "write-note", "yes") == "DENY\n" }
+test "compiled service replacement reads a synthetic file" {
+    provide { std.sys.MemFs } {
+        std.sys.write_text("example.txt", "synthetic note")?
+        assert read_example() == "synthetic note"
+    }
+}
+test "missing synthetic file handled" {
+    provide { std.sys.MemFs } {
+        assert read_example() == "missing"
+    }
+}

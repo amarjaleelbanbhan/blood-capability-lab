@@ -1,0 +1,7 @@
+[check] rejected service_wiring: this call needs `std.sys.Fs`, which the enclosing definition does not hold — write `needs { std.sys.Fs }` on it, or provide it at the root (capability_lab.undeclared_file_access) at negative_control.blood:3:5 (expr 1)
+ --> negative_control.blood:3:5
+  |
+3 |     std.sys.Fs.read_text("synthetic.txt") ?? ""
+  hint: add `needs { std.sys.Fs }` after the return type (`fn f(...) -> R needs { std.sys.Fs }`), or at `main` or `test` provide a layer (`provide { MyLayer } { ... }`) or an `extern service` directly
+error: 1 definition(s) refused
+exit=1

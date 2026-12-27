@@ -1,0 +1,9 @@
+blood 0.0.25 (store vintage #e480e909)
+ok: check
+ok: 0 lint findings
+ok listed=0 picked=16 executed=16 passed=16 failed=0 skipped=0 refused=0
+Negative control: expected exit 1 / service_wiring at undeclared_file_access
+ok: check
+ok: built capability_lab.main -> <temporary-directory>/capability-lab
+37/37 CLI cases passed
+(Temporary path redacted; all other lines exact.)

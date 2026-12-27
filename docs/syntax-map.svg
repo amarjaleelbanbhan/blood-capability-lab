@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="1320" viewBox="0 0 920 1320" role="img" aria-labelledby="title desc">
+<title id="title">Blood 0.0.25 syntax map</title><desc id="desc">Five basic language constructs with working project examples, followed by three compiler commands and a tested negative capability control.</desc>
+<rect width="920" height="1320" fill="#111a17" rx="20"/>
+<g font-family="Arial,sans-serif" fill="#f2f2e3">
+<text x="50" y="53" fill="#a8b5a1" font-size="20" letter-spacing="3">LEARN BY BUILDING · BLOOD 0.0.25</text>
+<text x="50" y="112" font-size="53" font-weight="bold">The syntax map</text>
+<text x="50" y="150" font-size="22" fill="#b8c8b6">An actual tiny agent-tool policy checker, not a production sandbox.</text>
+<rect x="49" y="188" width="822" height="176" fill="#202e28" rx="12"/>
+<text x="72" y="227" font-size="25" font-weight="bold" fill="#e4c87e">1 / Types and values</text>
+<g font-family="monospace" font-size="19" fill="#edf0d6"><text x="72" y="270">@derive(Copy, Eq)</text><text x="72" y="298">pub enum Role { ... }</text><text x="72" y="326">let args = std.os.args()</text></g>
+<text x="72" y="349" font-size="18" fill="#b8c8b6">Enum variants are declared inside braces, one per line. let binds a value.</text>
+<rect x="49" y="380" width="822" height="189" fill="#202e28" rx="12"/>
+<text x="72" y="417" font-size="25" font-weight="bold" fill="#e4c87e">2 / Functions and decisions</text>
+<g font-family="monospace" font-size="19" fill="#edf0d6"><text x="72" y="456">pub fn allowed(role: Role, tool: Tool,</text><text x="72" y="484">    approved: bool) -&gt; bool {</text><text x="72" y="512">    match role { ... }</text><text x="72" y="540">}</text></g>
+<text x="488" y="541" font-size="17" fill="#b8c8b6">Inputs → decision → bool</text>
+<rect x="49" y="585" width="822" height="184" fill="#202e28" rx="12"/>
+<text x="72" y="622" font-size="25" font-weight="bold" fill="#e4c87e">3 / Declare the service you need</text>
+<g font-family="monospace" font-size="19" fill="#edf0d6"><text x="72" y="663">fn read_example() -&gt; str needs { std.sys.Fs } {</text><text x="72" y="691">  std.sys.Fs.read_text("example.txt") ?? "missing"</text><text x="72" y="719">}</text></g>
+<text x="72" y="752" font-size="18" fill="#b8c8b6">needs declares a service requirement, not a permission guarantee.</text>
+<rect x="49" y="785" width="822" height="188" fill="#202e28" rx="12"/>
+<text x="72" y="823" font-size="25" font-weight="bold" fill="#e4c87e">4 / Test the same function with fake data</text>
+<g font-family="monospace" font-size="18" fill="#edf0d6"><text x="72" y="861">test "missing synthetic file handled" {</text><text x="72" y="889">  provide { std.sys.MemFs } {</text><text x="72" y="917">    assert read_example() == "missing"</text><text x="72" y="945">  } }</text></g>
+<rect x="49" y="990" width="822" height="135" fill="#392d22" rx="12"/>
+<text x="72" y="1028" font-size="25" font-weight="bold" fill="#efc981">5 / Negative control · remove needs</text>
+<text x="72" y="1064" font-size="20">The compiler rejected the undeclared file service:</text>
+<text x="72" y="1096" font-size="21" font-family="monospace" fill="#ffc7a1">service_wiring · exit 1</text>
+<rect x="49" y="1142" width="822" height="116" fill="#dbe8c7" rx="12"/>
+<text x="72" y="1181" font-size="24" font-weight="bold" fill="#233629">Run it yourself</text>
+<g font-size="19" font-family="monospace" fill="#233629"><text x="72" y="1215">blood check</text><text x="315" y="1215">blood test</text><text x="570" y="1215">blood lint</text><text x="72" y="1241">blood run -- editor write-note yes</text></g>
+<text x="50" y="1291" font-size="17" fill="#b8c8b6">Pre-alpha: successful test cases do not establish broad security guarantees.</text>
+</g></svg>

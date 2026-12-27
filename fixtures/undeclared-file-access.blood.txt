@@ -1,0 +1,4 @@
+namespace capability_lab
+pub fn undeclared_file_access() -> str {
+    std.sys.Fs.read_text("synthetic.txt") ?? ""
+}

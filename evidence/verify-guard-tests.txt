@@ -1,0 +1,6 @@
+Synthetic verifier-guard tests (stub compiler, not native Blood evidence)
+wrong-version: expected 2, got 2; source unchanged
+wrong-negative-exit: expected 1, got 1; source unchanged
+wrong-diagnostic: expected 1, got 1; source unchanged
+unexpected-accept: expected 1, got 1; source unchanged
+4/4 guard controls passed
