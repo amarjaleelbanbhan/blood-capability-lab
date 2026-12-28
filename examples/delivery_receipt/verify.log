@@ -1,0 +1,6 @@
+blood 0.0.25 (store vintage #e480e909)
+ok: check
+ok: 0 lint findings
+ok listed=0 picked=8 executed=8 passed=8 failed=0 skipped=0 refused=0
+ok: built delivery_receipt.main -> <temporary-directory>/demo
+30/30 native CLI checks passed

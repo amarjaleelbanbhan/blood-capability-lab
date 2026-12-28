@@ -1,0 +1,5 @@
+Package {
+    name: "delivery_receipt"
+    version: "0.1.0"
+    entry: "delivery_receipt.main"
+}

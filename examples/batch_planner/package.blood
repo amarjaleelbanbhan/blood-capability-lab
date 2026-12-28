@@ -1,0 +1,5 @@
+Package {
+    name: "batch_planner"
+    version: "0.1.0"
+    entry: "batch_planner.main"
+}

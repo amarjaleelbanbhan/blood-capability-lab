@@ -1,0 +1,52 @@
+namespace batch_planner
+
+// A finite batch calculator, avoiding rows + size - 1 overflow.
+pub fn batch_count(rows: u64, size: u64) -> u64 {
+    if size == 0 { return 0 }
+    let whole = rows / size
+    if rows % size == 0 { whole } else { whole + 1 }
+}
+
+pub fn valid_size(size: u64) -> bool { size > 0 }
+
+pub fn demo() -> str {
+    if batch_count(51, 25) == 3 && batch_count(50, 25) == 2 && !valid_size(0) {
+        "51 rows / 25 = 3 batches; 50 / 25 = 2; zero size rejected\n"
+    } else {
+        "DEMO FAILED\n"
+    }
+}
+
+pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let args = std.os.args()
+    if args.len() == 1 && args[0] == "demo" {
+        std.sys.Stdio.write_out(demo())?
+    } else if args.len() != 2 {
+        std.sys.Stdio.write_out("Usage: batch_planner ROWS SIZE\n")?
+    } else {
+        let rows = std.num.parse_u64(args[0]) ?? 0
+        let size = std.num.parse_u64(args[1]) ?? 0
+        // Canonical decimal readback distinguishes a malformed input from valid zero.
+        if "${rows}" != args[0] || "${size}" != args[1] || !valid_size(size) {
+            std.sys.Stdio.write_out("REJECT\n")?
+        } else {
+            let count = batch_count(rows, size)
+            std.sys.Stdio.write_out("${count}\n")?
+        }
+    }
+}
+
+test "empty work produces no batches" { assert batch_count(0, 25) == 0 }
+test "partial last batch" { assert batch_count(51, 25) == 3 }
+test "exact division no extra batch" { assert batch_count(50, 25) == 2 }
+test "one row needs one batch" { assert batch_count(1, 25) == 1 }
+test "zero size is invalid" { assert !valid_size(0) }
+test "size1 works for max u64" { assert batch_count(18446744073709551615u64, 1) == 18446744073709551615u64 }
+test "max u64 divided by two has no overflow" { assert batch_count(18446744073709551615u64, 2) == 9223372036854775808u64 }
+test "generated rows covered without extra batches" (seed: u64, mut random: std.Tape) {
+    let rows = random.pick(1000)
+    let size = random.pick(100) + 1
+    let batches = batch_count(rows, size)
+    assert batches * size >= rows
+    if batches > 0 { assert (batches - 1) * size < rows }
+}

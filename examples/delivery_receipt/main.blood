@@ -1,0 +1,36 @@
+namespace delivery_receipt
+
+// A pure decision for a single, already-looked-up receipt. No database or network.
+pub fn decision(found: bool, stored: str, incoming: str) -> str {
+    if incoming == "" { return "REJECT\n" }
+    if !found {
+        if stored != "" { return "REJECT\n" }
+        return "APPLY\n"
+    }
+    if stored == "" { return "REJECT\n" }
+    if stored == incoming { "DUPLICATE\n" } else { "CONFLICT\n" }
+}
+
+pub fn verdict(state: str, stored: str, incoming: str) -> str {
+    if state == "missing" { return decision(false, stored, incoming) }
+    if state == "found" { return decision(true, stored, incoming) }
+    "REJECT\n"
+}
+
+pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let args = std.os.args()
+    if args.len() != 3 {
+        std.sys.Stdio.write_out("Usage: delivery_receipt missing|found STORED INCOMING\n")?
+    } else {
+        std.sys.Stdio.write_out(verdict(args[0], args[1], args[2]))?
+    }
+}
+
+test "new valid event applies" { assert decision(false, "", "new") == "APPLY\n" }
+test "same delivery is duplicate" { assert decision(true, "abc", "abc") == "DUPLICATE\n" }
+test "different payload conflicts" { assert decision(true, "abc", "xyz") == "CONFLICT\n" }
+test "missing receipt with previous value invalid" { assert decision(false, "abc", "xyz") == "REJECT\n" }
+test "found receipt without previous value invalid" { assert decision(true, "", "xyz") == "REJECT\n" }
+test "empty incoming invalid" { assert decision(false, "", "") == "REJECT\n" }
+test "empty retry invalid" { assert decision(true, "abc", "") == "REJECT\n" }
+test "unknown state fails closed" { assert verdict("unknown", "", "abc") == "REJECT\n" }
