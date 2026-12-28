@@ -5,6 +5,7 @@ Start with a concrete question: **should a request be allowed?** You will use th
 - [Visual workshop](index.html) — open locally in a browser; experiment with the role, tool and approval yourself. The calculator is JavaScript illustrating the documented truth table, not a Blood interpreter.
 - [Four lessons and exercises](lessons.md) — read and run the actual Blood program, not a simulated compiler.
 - [Answers and verification](answers.md) — compare predictions, inspect the evidence, and understand the limits.
+- [Two practical native CLI examples](../examples/README.md) — continue with the delivery receipt and batch planner; their separate recorded checks are described in each example.
 
 **Version:** Blood v0.0.25 (pre-alpha). Follow the [official repository](https://github.com/anomalyco/blood) and [pinned release](https://github.com/anomalyco/blood/releases/tag/v0.0.25). Use the pinned compiler in a disposable or restricted learning environment. The lab requires Clang 16+ on Linux for native tests; see the [project README](../README.md) for exact verified prerequisites and checksum. No credentials, real data, or cloud subscription are needed.
 
