@@ -4,6 +4,11 @@ A tiny original learning project in [Blood](https://github.com/anomalyco/blood) 
 
 ![Syntax map](docs/syntax-map.svg)
 
+## Learn and try it
+
+- [Visual course and four lessons](course/README.md) — learn the policy lab step by step; the workshop is a teaching calculator, not a Blood interpreter.
+- [Two native CLI demo projects](examples/README.md) — delivery receipt and batch planner, with recorded checks and reproducible commands.
+
 ## Try it
 
 Use the pinned official v0.0.25 release, with Clang 16+ on Linux (we used 19.1.7). See the [release notes](https://github.com/anomalyco/blood/releases/tag/v0.0.25) and verify the archive checksum before use. No credentials, network services, real documents, or subscriptions are needed.
